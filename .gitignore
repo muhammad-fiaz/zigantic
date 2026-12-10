@@ -26,7 +26,6 @@ Desktop.ini
 
 # IDE
 .idea/
-.vscode/
 *.swp
 *.swo
 *~
@@ -37,3 +36,4 @@ benchmark-results.md
 
 zig-pkg
 .global-cache/
+config.bat
