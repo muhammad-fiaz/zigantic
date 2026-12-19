@@ -2,7 +2,6 @@
 
 <img alt="logo" src="https://github.com/user-attachments/assets/937edc35-81a9-4f34-ae80-518298ef0099" />
 
-
 <a href="https://muhammad-fiaz.github.io/zigantic/"><img src="https://img.shields.io/badge/docs-muhammad--fiaz.github.io-blue" alt="Documentation"></a>
 <a href="https://ziglang.org/"><img src="https://img.shields.io/badge/Zig-0.17.0-orange.svg?logo=zig" alt="Zig Version"></a>
 <a href="https://github.com/muhammad-fiaz/zigantic"><img src="https://img.shields.io/github/stars/muhammad-fiaz/zigantic" alt="GitHub stars"></a>
@@ -13,8 +12,6 @@
 <a href="https://github.com/muhammad-fiaz/zigantic/actions/workflows/ci.yml"><img src="https://github.com/muhammad-fiaz/zigantic/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/zigantic/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/zigantic?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/github.com/muhammad-fiaz/zigantic/"><img alt="Hits" src="https://hits.sh/github.com/muhammad-fiaz/zigantic.svg"/></a>
 <p><em>Compile-time schema validation and data parsing for Zig.</em></p>
 
@@ -23,6 +20,7 @@
 <a href="https://muhammad-fiaz.github.io/zigantic/guide/quick-start.html">Quick Start</a> |
 <a href="https://muhammad-fiaz.github.io/zigantic/examples/">Examples</a> |
 <a href="CONTRIBUTING.md">Contributing</a></b>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 </div>
 
@@ -157,10 +155,10 @@ zig fetch --save git+https://github.com/muhammad-fiaz/zigantic.git
 
 ```zig
 .dependencies = .{
-    .zigantic = .{
-        .url = "https://github.com/muhammad-fiaz/zigantic/archive/refs/tags/0.0.5.tar.gz",
-        .hash = "...", // Run `zig fetch --save <url>` to generate the hash.
-    },
+ .zigantic = .{
+ .url = "https://github.com/muhammad-fiaz/zigantic/archive/refs/tags/0.0.5.tar.gz",
+ .hash = "...", // Run `zig fetch --save <url>` to generate the hash.
+ },
 },
 ```
 
@@ -182,9 +180,9 @@ To use a local checkout from another project:
 
 ```zig
 .dependencies = .{
-    .zigantic = .{
-        .path = "../zigantic",
-    },
+ .zigantic = .{
+ .path = "../zigantic",
+ },
 },
 ```
 
@@ -194,8 +192,8 @@ To use a local checkout from another project:
 
 ```zig
 const zigantic_dep = b.dependency("zigantic", .{
-    .target = target,
-    .optimize = optimize,
+ .target = target,
+ .optimize = optimize,
 });
 exe.root_module.addImport("zigantic", zigantic_dep.module("zigantic"));
 ```
@@ -207,49 +205,49 @@ const std = @import("std");
 const z = @import("zigantic");
 
 const Address = struct {
-    city: []const u8,
-    postal_code: []const u8,
+ city: []const u8,
+ postal_code: []const u8,
 };
 
 const AddressSchema = z.object(Address, .{
-    .city = z.string(.{ .min = 1, .max = 80 }),
-    .postal_code = z.string(.{ .len = 5, .charset = .numeric }),
+ .city = z.string(.{ .min = 1, .max = 80 }),
+ .postal_code = z.string(.{ .len = 5, .charset = .numeric }),
 }, .{});
 
 const User = struct {
-    name: []const u8,
-    email: []const u8,
-    age: u8,
-    address: Address,
+ name: []const u8,
+ email: []const u8,
+ age: u8,
+ address: Address,
 };
 
 const UserSchema = z.object(User, .{
-    .name = z.string(.{ .min = 1, .trim = true }),
-    .email = z.email(.{}),
-    .age = z.integer(u8, .{ .min = 18 }),
-    .address = AddressSchema,
+ .name = z.string(.{ .min = 1, .trim = true }),
+ .email = z.email(.{}),
+ .age = z.integer(u8, .{ .min = 18 }),
+ .address = AddressSchema,
 }, .{});
 
 pub fn main() !void {
-    const allocator = std.heap.page_allocator;
-    const document =
-        \\{"name":"Ada","email":"ada@example.com","age":36,"address":{"city":"London","postal_code":"12345"}}
-    ;
+ const allocator = std.heap.page_allocator;
+ const document =
+ \\{"name":"Ada","email":"ada@example.com","age":36,"address":{"city":"London","postal_code":"12345"}}
+ ;
 
-    var result = try z.parse(UserSchema, allocator, document, .{});
-    defer result.deinit();
+ var result = try z.parse(UserSchema, allocator, document, .{});
+ defer result.deinit();
 
-    if (result.value) |user| {
-        std.debug.print("{s} <{s}> in {s}\n", .{ user.name, user.email, user.address.city });
+ if (result.value) |user| {
+ std.debug.print("{s} <{s}> in {s}\n", .{ user.name, user.email, user.address.city });
 
-        const text = try z.stringify(UserSchema, allocator, user, .{});
-        defer allocator.free(text);
-        std.debug.print("{s}\n", .{text});
-    } else {
-        const text = try result.errors().render(allocator, .{});
-        defer allocator.free(text);
-        std.debug.print("{s}", .{text});
-    }
+ const text = try z.stringify(UserSchema, allocator, user, .{});
+ defer allocator.free(text);
+ std.debug.print("{s}\n", .{text});
+ } else {
+ const text = try result.errors().render(allocator, .{});
+ defer allocator.free(text);
+ std.debug.print("{s}", .{text});
+ }
 }
 ```
 
@@ -264,9 +262,9 @@ A failed document produces structured issues instead of an error return:
 
 ```bash
 error[E002]: value is too small
-  $.age
-    expected: 18..255
-    received: 12
+ $.age
+ expected: 18..255
+ received: 12
 ```
 
 Query strings use the same schema:
@@ -340,11 +338,11 @@ Contributions are welcome! Please:
 3. Add tests for new functionality at the bottom of the relevant source file
 4. Ensure formatting and tests pass:
 
-   ```bash
-   zig fmt --check src/ examples/ bench/
-   zig build test
-   zig build run-all-examples
-   ```
+ ```bash
+ zig fmt --check src/ examples/ bench/
+ zig build test
+ zig build run-all-examples
+ ```
 
 5. Submit a pull request
 
@@ -358,4 +356,8 @@ bun run build
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT License - see [LICENSE](LICENSE) for details.
+
+## Support
+
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).
